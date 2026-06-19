@@ -1,3 +1,4 @@
+import cors from '@fastify/cors';
 import Fastify from 'fastify';
 import { ZodError } from 'zod';
 
@@ -5,14 +6,16 @@ import { createDatabase, type Database } from './db/index.js';
 import { ordersRoutes } from './modules/orders/orders.routes.js';
 import { createOrdersRepository } from './modules/orders/orders.repository.js';
 import { createOrdersService } from './modules/orders/orders.service.js';
+import { parseCorsOrigin } from './shared/cors.js';
 import { NotFoundError } from './shared/errors.js';
 import { fail } from './shared/response.js';
 
 export type BuildAppOptions = {
   db?: Database;
+  corsOrigin?: string;
 };
 
-export function buildApp(options: BuildAppOptions = {}) {
+export async function buildApp(options: BuildAppOptions = {}) {
   const app = Fastify({ logger: false });
 
   app.setErrorHandler((error, _request, reply) => {
@@ -28,13 +31,18 @@ export function buildApp(options: BuildAppOptions = {}) {
     return reply.status(500).send(fail(message));
   });
 
+  await app.register(cors, {
+    origin: parseCorsOrigin(options.corsOrigin ?? process.env.CORS_ORIGIN),
+    methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+  });
+
   const db = options.db ?? createDatabase();
   const repository = createOrdersRepository(db);
   const service = createOrdersService(repository);
 
-  app.register(ordersRoutes, { service });
+  await app.register(ordersRoutes, { service });
 
   return app;
 }
 
-export type App = ReturnType<typeof buildApp>;
+export type App = Awaited<ReturnType<typeof buildApp>>;

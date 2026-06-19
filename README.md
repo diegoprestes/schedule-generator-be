@@ -34,9 +34,12 @@ Na primeira execução, o banco SQLite é criado automaticamente em `./data/sche
 
 ### Variáveis de ambiente
 
-| Variável | Padrão | Descrição              |
-| -------- | ------ | ---------------------- |
-| `PORT`   | `3000` | Porta do servidor HTTP |
+| Variável      | Padrão                  | Descrição                              |
+| ------------- | ----------------------- | -------------------------------------- |
+| `PORT`        | `3000`                  | Porta do servidor HTTP                 |
+| `CORS_ORIGIN` | `http://localhost:5173` | Origin(s) permitida(s) para o frontend |
+
+Copie `.env.example` para `.env` e ajuste conforme necessário. `CORS_ORIGIN` aceita múltiplas origins separadas por vírgula (ex.: `http://localhost:5173,http://127.0.0.1:5173`).
 
 ## API
 

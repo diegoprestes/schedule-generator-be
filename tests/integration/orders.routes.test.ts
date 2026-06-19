@@ -4,7 +4,7 @@ import { buildApp, type App } from '../../src/app.js';
 import { createDatabase } from '../../src/db/index.js';
 import { migrate } from '../../src/db/migrate.js';
 
-function createTestApp(): App {
+async function createTestApp(): Promise<App> {
   const db = createDatabase(':memory:');
   migrate(db);
   return buildApp({ db });
@@ -20,7 +20,7 @@ describe('orders routes', () => {
   let app: App;
 
   beforeEach(async () => {
-    app = createTestApp();
+    app = await createTestApp();
     await app.ready();
   });
 

@@ -8,7 +8,7 @@ export async function main(): Promise<void> {
   const db = createDatabase();
   migrate(db);
 
-  const app = buildApp({ db });
+  const app = await buildApp({ db });
   const port = Number(process.env.PORT) || DEFAULT_PORT;
 
   await app.listen({ port, host: '0.0.0.0' });

@@ -12,7 +12,7 @@
     "start": "node dist/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests && tsc --noEmit",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "db:generate": "drizzle-kit generate",
@@ -20,6 +20,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@fastify/cors": "^11.2.0",
     "better-sqlite3": "^11.9.1",
     "drizzle-orm": "^0.44.2",
     "fastify": "^5.3.3",
