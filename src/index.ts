@@ -1,12 +1,22 @@
+import { buildApp } from './app.js';
 import { createDatabase } from './db/index.js';
 import { migrate } from './db/migrate.js';
 
-export function main(): void {
+const DEFAULT_PORT = 3000;
+
+export async function main(): Promise<void> {
   const db = createDatabase();
   migrate(db);
-  console.log('Database migrated successfully');
+
+  const app = buildApp({ db });
+  const port = Number(process.env.PORT) || DEFAULT_PORT;
+
+  await app.listen({ port, host: '0.0.0.0' });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main();
+  main().catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });
 }
