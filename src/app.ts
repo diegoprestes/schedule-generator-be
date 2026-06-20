@@ -36,6 +36,8 @@ export async function buildApp(options: BuildAppOptions = {}) {
     methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
   });
 
+  app.get('/health', async () => ({ status: 'ok' }));
+
   const db = options.db ?? (await createDatabase());
   const repository = createOrdersRepository(db);
   const service = createOrdersService(repository);

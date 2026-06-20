@@ -143,19 +143,52 @@ Não exponha `DATABASE_URL` no frontend; use apenas no backend. Mantenha `.env.s
 
 ## Deploy na Hostinger
 
-Configure no painel da aplicação Node:
+### Configuração da app Node.js
 
-| Variável       | Valor                                |
-| -------------- | ------------------------------------ |
-| `DATABASE_URL` | Connection string Supabase (com SSL) |
-| `PORT`         | Porta fornecida pela Hostinger       |
-| `CORS_ORIGIN`  | URL do frontend em produção          |
+| Campo                | Valor                                                     |
+| -------------------- | --------------------------------------------------------- |
+| **Build command**    | `npm run build`                                           |
+| **Start command**    | `npm start`                                               |
+| **Output directory** | `dist`                                                    |
+| **Entry file**       | `server.js` (na raiz do projeto, **não** `dist/index.js`) |
+| **Node.js**          | 24.x                                                      |
 
-Checklist:
+O `server.js` na raiz importa `dist/index.js` e inicia o servidor — padrão compatível com a Hostinger.
 
-- `npm install` sem módulos nativos (driver `postgres` é JS puro)
-- `npm run build` e `npm start`
-- Migrations aplicadas no deploy (`npm run db:migrate:supabase` localmente, ou `DATABASE_URL` no painel + migrate manual)
+### Variáveis de ambiente (painel)
+
+| Variável       | Valor                                                               |
+| -------------- | ------------------------------------------------------------------- |
+| `DATABASE_URL` | Session pooler Supabase (`?sslmode=require`) — **obrigatório**      |
+| `CORS_ORIGIN`  | URL do frontend (ex.: `https://flashprestes.net`)                   |
+| `PORT`         | Deixe a Hostinger definir (não force `3000` se o painel usar outra) |
+
+### Logs de runtime (não confundir com build)
+
+- **Logs de execução** no painel Node.js (filtro por severity)
+- Ou **Gerenciador de arquivos** → pasta `nodejs` do site → `stderr.log`
+
+Após o deploy, você deve ver linhas como:
+
+```text
+[schedule-generator-be] Starting...
+[schedule-generator-be] Listening on 0.0.0.0:...
+```
+
+Se aparecer `DATABASE_URL is not set`, configure a variável no painel e reinicie.
+
+### Testar em produção
+
+```bash
+curl https://api.flashprestes.net/health
+curl https://api.flashprestes.net/schedule/orders
+```
+
+### Checklist
+
+- Migrations já aplicadas no Supabase (`npm run db:migrate:supabase` local)
+- `DATABASE_URL` no painel (pooler IPv4, não `db.*.supabase.co`)
+- Entry file = `server.js`, start = `npm start`
 - Conexões de saída permitidas para o host do Supabase
 
 ## Backups
