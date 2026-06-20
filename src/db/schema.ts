@@ -1,6 +1,6 @@
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { boolean, index, pgTable, serial, text } from 'drizzle-orm/pg-core';
 
-export const orderSchedules = sqliteTable(
+export const orderSchedules = pgTable(
   'order_schedules',
   {
     id: text('id').primaryKey(),
@@ -12,12 +12,12 @@ export const orderSchedules = sqliteTable(
   (table) => [index('order_schedules_start_date_idx').on(table.startDate)],
 );
 
-export const orderScheduleDays = sqliteTable('order_schedule_days', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
+export const orderScheduleDays = pgTable('order_schedule_days', {
+  id: serial('id').primaryKey(),
   orderId: text('order_id')
     .notNull()
     .references(() => orderSchedules.id, { onDelete: 'cascade' }),
   date: text('date').notNull(),
-  dayOff: integer('day_off', { mode: 'boolean' }).notNull(),
+  dayOff: boolean('day_off').notNull(),
   participants: text('participants').notNull(),
 });

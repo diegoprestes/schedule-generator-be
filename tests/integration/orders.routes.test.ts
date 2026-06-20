@@ -1,12 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { buildApp, type App } from '../../src/app.js';
-import { createDatabase } from '../../src/db/index.js';
-import { migrate } from '../../src/db/migrate.js';
+import type { Database } from '../../src/db/index.js';
+import { closeTestDatabase, createTestDatabase, resetTestDatabase } from '../helpers/test-db.js';
 
-async function createTestApp(): Promise<App> {
-  const db = createDatabase(':memory:');
-  migrate(db);
+async function createTestApp(db: Database): Promise<App> {
   return buildApp({ db });
 }
 
@@ -17,16 +15,28 @@ const defaultBody = {
 };
 
 describe('orders routes', () => {
+  let db: Database;
   let app: App;
 
+  beforeAll(async () => {
+    db = await createTestDatabase();
+  });
+
   beforeEach(async () => {
-    app = await createTestApp();
+    await resetTestDatabase(db);
+    app = await createTestApp(db);
     await app.ready();
   });
 
   afterEach(async () => {
     if (app) {
       await app.close();
+    }
+  });
+
+  afterAll(async () => {
+    if (db) {
+      await closeTestDatabase(db);
     }
   });
 

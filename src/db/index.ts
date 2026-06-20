@@ -1,17 +1,21 @@
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-
-import Database from 'better-sqlite3';
-import { drizzle } from 'drizzle-orm/better-sqlite3';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
 
 import * as schema from './schema.js';
 
-export const DEFAULT_DB_PATH = './data/schedule.db';
+export const DEFAULT_DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/schedule_dev';
 
-export function createDatabase(dbPath: string = DEFAULT_DB_PATH) {
-  mkdirSync(dirname(dbPath), { recursive: true });
-  const sqlite = new Database(dbPath);
-  return drizzle(sqlite, { schema });
+export async function createDatabase(url?: string) {
+  const databaseUrl = url ?? process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL;
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL is required');
+  }
+  const client = postgres(databaseUrl, { max: 1 });
+  return drizzle(client, { schema });
 }
 
-export type Database = ReturnType<typeof createDatabase>;
+export async function closeDatabase(db: Database): Promise<void> {
+  await db.$client.end();
+}
+
+export type Database = Awaited<ReturnType<typeof createDatabase>>;

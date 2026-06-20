@@ -36,7 +36,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
     methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
   });
 
-  const db = options.db ?? createDatabase();
+  const db = options.db ?? (await createDatabase());
   const repository = createOrdersRepository(db);
   const service = createOrdersService(repository);
 

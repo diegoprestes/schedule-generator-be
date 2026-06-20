@@ -38,57 +38,53 @@ function parseScheduleDay(row: {
 
 export function createOrdersRepository(db: Database) {
   return {
-    create(data: CreateOrderData): void {
-      db.transaction((tx) => {
-        tx.insert(orderSchedules)
-          .values({
-            id: data.id,
-            startDate: data.startDate,
-            participants: JSON.stringify(data.participants),
-            daysOff: JSON.stringify(data.daysOff),
-            createdAt: data.createdAt,
-          })
-          .run();
+    async create(data: CreateOrderData): Promise<void> {
+      await db.transaction(async (tx) => {
+        await tx.insert(orderSchedules).values({
+          id: data.id,
+          startDate: data.startDate,
+          participants: JSON.stringify(data.participants),
+          daysOff: JSON.stringify(data.daysOff),
+          createdAt: data.createdAt,
+        });
 
-        tx.insert(orderScheduleDays)
-          .values(
-            data.schedule.map((day) => ({
-              orderId: data.id,
-              date: day.date,
-              dayOff: day.dayOff,
-              participants: JSON.stringify(day.participants),
-            })),
-          )
-          .run();
+        await tx.insert(orderScheduleDays).values(
+          data.schedule.map((day) => ({
+            orderId: data.id,
+            date: day.date,
+            dayOff: day.dayOff,
+            participants: JSON.stringify(day.participants),
+          })),
+        );
       });
     },
 
-    list(): OrderListItem[] {
+    async list(): Promise<OrderListItem[]> {
       return db
         .select({
           id: orderSchedules.id,
           startDate: orderSchedules.startDate,
         })
         .from(orderSchedules)
-        .orderBy(desc(orderSchedules.startDate))
-        .all();
+        .orderBy(desc(orderSchedules.startDate));
     },
 
-    findById(id: string): OrderDetail | null {
-      const order = db
+    async findById(id: string): Promise<OrderDetail | null> {
+      const orders = await db
         .select({
           id: orderSchedules.id,
           startDate: orderSchedules.startDate,
         })
         .from(orderSchedules)
-        .where(eq(orderSchedules.id, id))
-        .get();
+        .where(eq(orderSchedules.id, id));
+
+      const order = orders[0];
 
       if (!order) {
         return null;
       }
 
-      const days = db
+      const days = await db
         .select({
           date: orderScheduleDays.date,
           dayOff: orderScheduleDays.dayOff,
@@ -96,8 +92,7 @@ export function createOrdersRepository(db: Database) {
         })
         .from(orderScheduleDays)
         .where(eq(orderScheduleDays.orderId, id))
-        .orderBy(orderScheduleDays.date)
-        .all();
+        .orderBy(orderScheduleDays.date);
 
       return {
         id: order.id,
@@ -106,18 +101,17 @@ export function createOrdersRepository(db: Database) {
       };
     },
 
-    deleteById(id: string): boolean {
-      const existing = db
+    async deleteById(id: string): Promise<boolean> {
+      const existing = await db
         .select({ id: orderSchedules.id })
         .from(orderSchedules)
-        .where(eq(orderSchedules.id, id))
-        .get();
+        .where(eq(orderSchedules.id, id));
 
-      if (!existing) {
+      if (!existing[0]) {
         return false;
       }
 
-      db.delete(orderSchedules).where(eq(orderSchedules.id, id)).run();
+      await db.delete(orderSchedules).where(eq(orderSchedules.id, id));
       return true;
     },
   };

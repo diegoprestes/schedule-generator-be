@@ -1,6 +1,6 @@
 # Schedule Generator — Backend
 
-API REST para geração e persistência de escalas de funcionários em ambiente hospitalar. O backend recebe os dados de configuração (data de início, participantes, dias de folga), calcula a escala e armazena o resultado em banco SQLite para consulta posterior.
+API REST para geração e persistência de escalas de funcionários em ambiente hospitalar. O backend recebe os dados de configuração (data de início, participantes, dias de folga), calcula a escala e armazena o resultado em PostgreSQL para consulta posterior.
 
 Atualmente o módulo de **Ordem** está implementado. Os módulos de **Rotinas** e **Banho** estão previstos para implementação futura.
 
@@ -8,19 +8,36 @@ Atualmente o módulo de **Ordem** está implementado. Os módulos de **Rotinas**
 
 - Node.js + TypeScript
 - Fastify
-- SQLite com Drizzle ORM
+- PostgreSQL com Drizzle ORM (`postgres` driver)
 - Zod (validação)
 - Vitest, ESLint e Prettier
 
 ## Pré-requisitos
 
 - [Node.js](https://nodejs.org/) >= 24
+- [Docker](https://www.docker.com/) (Postgres local para desenvolvimento e testes)
 
 ## Como rodar
+
+### 1. Postgres local (Docker)
+
+```bash
+docker compose up -d
+```
+
+Isso inicia Postgres 16 na porta `5432` com dois bancos: `schedule_dev` (desenvolvimento) e `schedule_test` (testes).
+
+### 2. Backend
 
 ```bash
 # Instalar dependências
 npm install
+
+# Ambiente local (Postgres Docker)
+cp .env.example .env
+
+# Aplicar migrations no banco local
+npm run db:migrate
 
 # Ambiente de desenvolvimento (http://localhost:3000)
 npm run dev
@@ -30,16 +47,50 @@ npm run build
 npm start
 ```
 
-Na primeira execução, o banco SQLite é criado automaticamente em `./data/schedule.db` e as migrations são aplicadas.
+Na primeira execução com `npm run dev`, as migrations também são aplicadas automaticamente no startup (contra o banco definido em `.env`).
+
+### Arquivos de ambiente
+
+O projeto usa **dois arquivos `.env` separados** para não misturar banco local com Supabase:
+
+| Arquivo         | Uso                               | Commitar? |
+| --------------- | --------------------------------- | --------- |
+| `.env`          | Desenvolvimento e testes locais   | Não       |
+| `.env.supabase` | Migrations no Supabase (produção) | Não       |
+
+**`.env`** (copie de `.env.example`) — aponta para o Postgres Docker:
+
+```env
+PORT=3000
+CORS_ORIGIN=http://localhost:5173
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/schedule_dev
+TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/schedule_test
+```
+
+**`.env.supabase`** (copie de `.env.supabase.example`) — contém **apenas** a connection string do Supabase:
+
+```env
+DATABASE_URL=postgresql://postgres.[ref]:[password]@....pooler.supabase.com:6543/postgres?sslmode=require
+```
+
+Os scripts carregam o arquivo correto via `node --env-file` (Node >= 24):
+
+- `npm run dev` / `npm run db:migrate` → leem `.env` (local)
+- `npm run db:migrate:supabase` → lê `.env.supabase` (Supabase)
+
+Assim você pode rodar o backend localmente sem acessar o Supabase, e aplicar migrations em produção sem alterar o `.env` local.
 
 ### Variáveis de ambiente
 
-| Variável      | Padrão                  | Descrição                              |
-| ------------- | ----------------------- | -------------------------------------- |
-| `PORT`        | `3000`                  | Porta do servidor HTTP                 |
-| `CORS_ORIGIN` | `http://localhost:5173` | Origin(s) permitida(s) para o frontend |
+| Variável            | Arquivo         | Padrão (local)                                                | Descrição                                   |
+| ------------------- | --------------- | ------------------------------------------------------------- | ------------------------------------------- |
+| `PORT`              | `.env`          | `3000`                                                        | Porta do servidor HTTP                      |
+| `CORS_ORIGIN`       | `.env`          | `http://localhost:5173`                                       | Origin(s) permitida(s) para o frontend      |
+| `DATABASE_URL`      | `.env`          | `postgresql://postgres:postgres@localhost:5432/schedule_dev`  | URL de conexão PostgreSQL (dev)             |
+| `TEST_DATABASE_URL` | `.env`          | `postgresql://postgres:postgres@localhost:5432/schedule_test` | URL do banco usado nos testes de integração |
+| `DATABASE_URL`      | `.env.supabase` | —                                                             | Connection string Supabase (migrations)     |
 
-Copie `.env.example` para `.env` e ajuste conforme necessário. `CORS_ORIGIN` aceita múltiplas origins separadas por vírgula (ex.: `http://localhost:5173,http://127.0.0.1:5173`).
+`CORS_ORIGIN` aceita múltiplas origins separadas por vírgula (ex.: `http://localhost:5173,http://127.0.0.1:5173`).
 
 ## API
 
@@ -56,16 +107,61 @@ Uma escala de ordem tem 20 dias a partir da data de início. A cada dia, a ordem
 
 ## Scripts úteis
 
-| Comando               | Descrição                            |
-| --------------------- | ------------------------------------ |
-| `npm run dev`         | Inicia o servidor com hot reload     |
-| `npm run build`       | Compila o TypeScript para `dist/`    |
-| `npm start`           | Executa o build compilado            |
-| `npm run test`        | Executa os testes unitários          |
-| `npm run lint`        | Verifica o código com ESLint         |
-| `npm run format`      | Verifica a formatação com Prettier   |
-| `npm run db:generate` | Gera migrations a partir do schema   |
-| `npm run db:migrate`  | Aplica migrations pendentes no banco |
+| Comando                       | Descrição                                           |
+| ----------------------------- | --------------------------------------------------- |
+| `npm run dev`                 | Inicia o servidor com hot reload (usa `.env`)       |
+| `npm run build`               | Compila o TypeScript para `dist/`                   |
+| `npm start`                   | Executa o build compilado                           |
+| `npm run test`                | Executa os testes (requer Docker, usa `.env`)       |
+| `npm run lint`                | Verifica o código com ESLint                        |
+| `npm run format`              | Verifica a formatação com Prettier                  |
+| `npm run db:generate`         | Gera migrations a partir do schema (usa `.env`)     |
+| `npm run db:migrate`          | Aplica migrations no Postgres **local**             |
+| `npm run db:migrate:supabase` | Aplica migrations no **Supabase** (`.env.supabase`) |
+
+## Supabase (produção)
+
+1. Crie um projeto no [Supabase Dashboard](https://supabase.com/dashboard)
+2. Copie a **Connection string** (Session pooler, porta 6543, recomendado para Node long-running)
+3. Adicione `?sslmode=require` na URL se não estiver presente
+4. Crie o arquivo de migrations:
+
+   ```bash
+   cp .env.supabase.example .env.supabase
+   # Edite .env.supabase e cole a DATABASE_URL do Supabase
+   ```
+
+5. Rode migrations contra Supabase **uma vez**:
+
+   ```bash
+   npm run db:migrate:supabase
+   ```
+
+6. Valide as tabelas no Table Editor do Supabase (`order_schedules`, `order_schedule_days`)
+
+Não exponha `DATABASE_URL` no frontend; use apenas no backend. Mantenha `.env.supabase` fora do Git.
+
+## Deploy na Hostinger
+
+Configure no painel da aplicação Node:
+
+| Variável       | Valor                                |
+| -------------- | ------------------------------------ |
+| `DATABASE_URL` | Connection string Supabase (com SSL) |
+| `PORT`         | Porta fornecida pela Hostinger       |
+| `CORS_ORIGIN`  | URL do frontend em produção          |
+
+Checklist:
+
+- `npm install` sem módulos nativos (driver `postgres` é JS puro)
+- `npm run build` e `npm start`
+- Migrations aplicadas no deploy (`npm run db:migrate:supabase` localmente, ou `DATABASE_URL` no painel + migrate manual)
+- Conexões de saída permitidas para o host do Supabase
+
+## Backups
+
+- Local: `pg_dump` contra o Postgres Docker
+- Supabase: `supabase db dump` ou backups automáticos do dashboard
 
 ## Frontend
 

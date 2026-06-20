@@ -21,11 +21,11 @@ export type OrderListItem = {
 
 export function createOrdersService(repository: OrdersRepository) {
   return {
-    create(input: GenerateOrderScheduleInput): OrderScheduleResponse {
+    async create(input: GenerateOrderScheduleInput): Promise<OrderScheduleResponse> {
       const id = uuidv4();
       const schedule = generateOrderSchedule(input);
 
-      repository.create({
+      await repository.create({
         id,
         startDate: input.startDate,
         daysOff: input.daysOff,
@@ -41,12 +41,12 @@ export function createOrdersService(repository: OrdersRepository) {
       };
     },
 
-    list(): OrderListItem[] {
+    async list(): Promise<OrderListItem[]> {
       return repository.list();
     },
 
-    getById(id: string): OrderScheduleResponse {
-      const order = repository.findById(id);
+    async getById(id: string): Promise<OrderScheduleResponse> {
+      const order = await repository.findById(id);
 
       if (!order) {
         throw new NotFoundError();
@@ -59,8 +59,8 @@ export function createOrdersService(repository: OrdersRepository) {
       };
     },
 
-    delete(id: string): void {
-      const deleted = repository.deleteById(id);
+    async delete(id: string): Promise<void> {
+      const deleted = await repository.deleteById(id);
 
       if (!deleted) {
         throw new NotFoundError();

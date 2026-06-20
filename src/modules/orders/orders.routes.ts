@@ -16,23 +16,23 @@ export const ordersRoutes: FastifyPluginAsync<OrdersRoutesOptions> = async (fast
   const { service } = opts;
 
   fastify.get('/schedule/orders', async () => {
-    const items = service.list();
+    const items = await service.list();
     return ok(serializeOrderList(items));
   });
 
   fastify.get<{ Params: { id: string } }>('/schedule/orders/:id', async (request) => {
-    const order = service.getById(request.params.id);
+    const order = await service.getById(request.params.id);
     return ok(serializeOrderDetail(order));
   });
 
   fastify.post('/schedule/orders', async (request) => {
     const body = createOrderBodySchema.parse(request.body);
-    const order = service.create(body);
+    const order = await service.create(body);
     return ok(serializeOrderDetail(order));
   });
 
   fastify.delete<{ Params: { id: string } }>('/schedule/orders/:id', async (request, reply) => {
-    service.delete(request.params.id);
+    await service.delete(request.params.id);
     return reply.status(204).send();
   });
 };

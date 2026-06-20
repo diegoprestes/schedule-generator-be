@@ -5,8 +5,8 @@ import { migrate } from './db/migrate.js';
 const DEFAULT_PORT = 3000;
 
 export async function main(): Promise<void> {
-  const db = createDatabase();
-  migrate(db);
+  const db = await createDatabase();
+  await migrate(db);
 
   const app = await buildApp({ db });
   const port = Number(process.env.PORT) || DEFAULT_PORT;
