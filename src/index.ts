@@ -1,3 +1,6 @@
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { buildApp } from './app.js';
 import { createDatabase } from './db/index.js';
 import { migrate } from './db/migrate.js';
@@ -14,7 +17,15 @@ export async function main(): Promise<void> {
   await app.listen({ port, host: '0.0.0.0' });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+function isMainModule(): boolean {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  return fileURLToPath(import.meta.url) === resolve(entry);
+}
+
+if (isMainModule()) {
   main().catch((error: unknown) => {
     console.error(error);
     process.exit(1);
