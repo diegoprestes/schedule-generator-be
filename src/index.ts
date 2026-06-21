@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+
 import { buildApp } from './app.js';
 import { createDatabase } from './db/index.js';
 import { migrate } from './db/migrate.js';
@@ -14,7 +16,7 @@ export async function main(): Promise<void> {
 
   if (!process.env.DATABASE_URL) {
     throw new Error(
-      'DATABASE_URL is not set. Add it in Hostinger → Environment Variables (Session pooler Supabase URL).',
+      'DATABASE_URL is not set. Copy .env.example to .env for local development, or set DATABASE_URL in your environment.',
     );
   }
 
@@ -28,4 +30,14 @@ export async function main(): Promise<void> {
   await app.listen({ port, host: '0.0.0.0' });
 
   console.log(`[schedule-generator-be] Listening on 0.0.0.0:${port}`);
+}
+
+const isDirectRun =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error('[schedule-generator-be] Failed to start:', error);
+    process.exit(1);
+  });
 }

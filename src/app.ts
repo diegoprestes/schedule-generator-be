@@ -6,6 +6,9 @@ import { createDatabase, type Database } from './db/index.js';
 import { ordersRoutes } from './modules/orders/orders.routes.js';
 import { createOrdersRepository } from './modules/orders/orders.repository.js';
 import { createOrdersService } from './modules/orders/orders.service.js';
+import { routinesRoutes } from './modules/routines/routines.routes.js';
+import { createRoutinesRepository } from './modules/routines/routines.repository.js';
+import { createRoutinesService } from './modules/routines/routines.service.js';
 import { parseCorsOrigin } from './shared/cors.js';
 import { NotFoundError } from './shared/errors.js';
 import { fail } from './shared/response.js';
@@ -39,10 +42,13 @@ export async function buildApp(options: BuildAppOptions = {}) {
   app.get('/health', async () => ({ status: 'ok' }));
 
   const db = options.db ?? (await createDatabase());
-  const repository = createOrdersRepository(db);
-  const service = createOrdersService(repository);
+  const ordersRepository = createOrdersRepository(db);
+  const ordersService = createOrdersService(ordersRepository);
+  const routinesRepository = createRoutinesRepository(db);
+  const routinesService = createRoutinesService(routinesRepository);
 
-  await app.register(ordersRoutes, { service });
+  await app.register(ordersRoutes, { service: ordersService });
+  await app.register(routinesRoutes, { service: routinesService });
 
   return app;
 }
