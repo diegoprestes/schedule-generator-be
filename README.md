@@ -2,7 +2,7 @@
 
 API REST para geração e persistência de escalas de funcionários em ambiente hospitalar. O backend recebe os dados de configuração (data de início, participantes, dias de folga), calcula a escala e armazena o resultado em PostgreSQL para consulta posterior.
 
-Atualmente o módulo de **Ordem** está implementado. Os módulos de **Rotinas** e **Banho** estão previstos para implementação futura.
+Atualmente os módulos de **Ordem**, **Rotinas** e **Banho** estão implementados.
 
 ## Tecnologias
 
@@ -104,6 +104,17 @@ Assim você pode rodar o backend localmente sem acessar o Supabase, e aplicar mi
 | `DELETE` | `/schedule/orders/:id` | Remove uma escala               |
 
 Uma escala de ordem tem 20 dias a partir da data de início. A cada dia, a ordem dos participantes é rotacionada. Dias marcados como folga (`daysOff`) retornam a lista de participantes vazia.
+
+### Escala de Banho
+
+| Método   | Rota                  | Descrição                       |
+| -------- | --------------------- | ------------------------------- |
+| `GET`    | `/schedule/baths`     | Lista todas as escalas de banho |
+| `GET`    | `/schedule/baths/:id` | Retorna uma escala específica   |
+| `POST`   | `/schedule/baths`     | Cria uma nova escala de banho   |
+| `DELETE` | `/schedule/baths/:id` | Remove uma escala               |
+
+Uma escala de banho tem 12 dias ativos a partir da data de início, com exatamente 4 participantes divididos em duas duplas. Dias em `daysOff` são ignorados (não entram nos 12 dias). As duplas rotacionam progressivamente trocando um membro por dia ativo.
 
 ## Scripts úteis
 

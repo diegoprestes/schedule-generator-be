@@ -11,7 +11,7 @@ export async function createTestDatabase(): Promise<Database> {
 
 export async function resetTestDatabase(db: Database): Promise<void> {
   await db.execute(
-    sql`TRUNCATE TABLE routine_schedule_weeks, routine_schedules, order_schedule_days, order_schedules CASCADE`,
+    sql`TRUNCATE TABLE bath_schedule_days, bath_schedules, routine_schedule_weeks, routine_schedules, order_schedule_days, order_schedules CASCADE`,
   );
 }
 

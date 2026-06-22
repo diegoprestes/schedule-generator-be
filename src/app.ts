@@ -3,6 +3,9 @@ import Fastify from 'fastify';
 import { ZodError } from 'zod';
 
 import { createDatabase, type Database } from './db/index.js';
+import { bathsRoutes } from './modules/baths/baths.routes.js';
+import { createBathsRepository } from './modules/baths/baths.repository.js';
+import { createBathsService } from './modules/baths/baths.service.js';
 import { ordersRoutes } from './modules/orders/orders.routes.js';
 import { createOrdersRepository } from './modules/orders/orders.repository.js';
 import { createOrdersService } from './modules/orders/orders.service.js';
@@ -46,9 +49,12 @@ export async function buildApp(options: BuildAppOptions = {}) {
   const ordersService = createOrdersService(ordersRepository);
   const routinesRepository = createRoutinesRepository(db);
   const routinesService = createRoutinesService(routinesRepository);
+  const bathsRepository = createBathsRepository(db);
+  const bathsService = createBathsService(bathsRepository);
 
   await app.register(ordersRoutes, { service: ordersService });
   await app.register(routinesRoutes, { service: routinesService });
+  await app.register(bathsRoutes, { service: bathsService });
 
   return app;
 }

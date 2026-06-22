@@ -42,3 +42,25 @@ export const routineScheduleWeeks = pgTable('routine_schedule_weeks', {
   date: text('date').notNull(),
   participants: text('participants').notNull(),
 });
+
+export const bathSchedules = pgTable(
+  'bath_schedules',
+  {
+    id: text('id').primaryKey(),
+    startDate: text('start_date').notNull(),
+    participants: text('participants').notNull(),
+    daysOff: text('days_off').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [index('bath_schedules_start_date_idx').on(table.startDate)],
+);
+
+export const bathScheduleDays = pgTable('bath_schedule_days', {
+  id: serial('id').primaryKey(),
+  bathId: text('bath_id')
+    .notNull()
+    .references(() => bathSchedules.id, { onDelete: 'cascade' }),
+  date: text('date').notNull(),
+  firstPair: text('first_pair').notNull(),
+  secondPair: text('second_pair').notNull(),
+});
