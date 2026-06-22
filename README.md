@@ -118,17 +118,18 @@ Uma escala de banho tem 12 dias ativos a partir da data de início, com exatamen
 
 ## Scripts úteis
 
-| Comando                       | Descrição                                           |
-| ----------------------------- | --------------------------------------------------- |
-| `npm run dev`                 | Inicia o servidor com hot reload (usa `.env`)       |
-| `npm run build`               | Compila o TypeScript para `dist/`                   |
-| `npm start`                   | Executa o build compilado                           |
-| `npm run test`                | Executa os testes (requer Docker, usa `.env`)       |
-| `npm run lint`                | Verifica o código com ESLint                        |
-| `npm run format`              | Verifica a formatação com Prettier                  |
-| `npm run db:generate`         | Gera migrations a partir do schema (usa `.env`)     |
-| `npm run db:migrate`          | Aplica migrations no Postgres **local**             |
-| `npm run db:migrate:supabase` | Aplica migrations no **Supabase** (`.env.supabase`) |
+| Comando                       | Descrição                                                     |
+| ----------------------------- | ------------------------------------------------------------- |
+| `npm run dev`                 | Inicia o servidor com hot reload (usa `.env`)                 |
+| `npm run build`               | Compila o TypeScript para `dist/`                             |
+| `npm start`                   | Executa o build compilado                                     |
+| `npm run test`                | Executa os testes (requer Docker, usa `.env`)                 |
+| `npm run lint`                | Verifica o código com ESLint                                  |
+| `npm run format`              | Verifica a formatação com Prettier                            |
+| `npm run db:generate`         | Gera migrations a partir do schema (usa `.env`)               |
+| `npm run db:migrate`          | Aplica migrations no Postgres **local**                       |
+| `npm run db:migrate:supabase` | Aplica migrations no **Supabase** (`.env.supabase`)           |
+| `npm run db:backup:supabase`  | Gera dump SQL do **Supabase** em `backups/` (`.env.supabase`) |
 
 ## Supabase (produção)
 
@@ -204,8 +205,63 @@ curl https://api.flashprestes.net/schedule/orders
 
 ## Backups
 
-- Local: `pg_dump` contra o Postgres Docker
-- Supabase: `supabase db dump` ou backups automáticos do dashboard
+### Postgres local (Docker)
+
+```bash
+pg_dump "$DATABASE_URL" --schema=public --no-owner --no-acl -f backup-local.sql
+```
+
+### Supabase (plano Free — dump manual)
+
+O plano Free não inclui backups automáticos no dashboard. Use o script do projeto:
+
+**Pré-requisito:** `pg_dump` instalado localmente (compatível com Postgres 15 ou 16 do Supabase):
+
+```bash
+brew install libpq
+```
+
+O `libpq` é **keg-only** — os binários não entram no PATH automaticamente. Adicione ao `~/.zshrc` conforme o seu Mac:
+
+| Mac                       | Caminho do `pg_dump`          |
+| ------------------------- | ----------------------------- |
+| Apple Silicon (M1/M2/M3…) | `/opt/homebrew/opt/libpq/bin` |
+| Intel                     | `/usr/local/opt/libpq/bin`    |
+
+Forma portável (funciona nos dois):
+
+```bash
+echo 'export PATH="$(brew --prefix libpq)/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+pg_dump --version
+```
+
+Ou, se preferir o caminho fixo no Intel:
+
+```bash
+echo 'export PATH="/usr/local/opt/libpq/bin:$PATH"' >> ~/.zshrc
+```
+
+**Passo a passo:**
+
+1. Configure `SUPABASE_DIRECT_URL` em `.env.supabase` (veja `.env.supabase.example`):
+   - **Direct** (`db.[ref].supabase.co:5432`) — só IPv6 no plano Free; funciona se `ping6 db.[ref].supabase.co` resolver
+   - **Session pooler** (`pooler.supabase.com:5432`, usuário `postgres.[ref]`) — **IPv4**; use esta opção se o direct falhar com `could not translate host name` ou `nodename nor servname`
+2. Gere o dump:
+
+   ```bash
+   npm run db:backup:supabase
+   ```
+
+Os arquivos ficam em `backups/` com nome `backup-YYYY-MM-DD-HHmmss.sql`. O mais recente é o de data/hora mais recente no filename. A pasta é versionada no Git — após gerar, faça `git add backups/` e commit quando quiser persistir um snapshot.
+
+**Recomendação:** rode antes de migrations destrutivas e periodicamente (ex.: semanal). Remova dumps antigos manualmente quando o repositório ficar grande.
+
+**Restaurar em ambiente de teste:**
+
+```bash
+psql "$DATABASE_URL" -f backups/backup-2025-06-21-143052.sql
+```
 
 ## Frontend
 
