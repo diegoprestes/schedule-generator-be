@@ -118,18 +118,20 @@ Uma escala de banho tem 12 dias ativos a partir da data de início, com exatamen
 
 ## Scripts úteis
 
-| Comando                       | Descrição                                                     |
-| ----------------------------- | ------------------------------------------------------------- |
-| `npm run dev`                 | Inicia o servidor com hot reload (usa `.env`)                 |
-| `npm run build`               | Compila o TypeScript para `dist/`                             |
-| `npm start`                   | Executa o build compilado                                     |
-| `npm run test`                | Executa os testes (requer Docker, usa `.env`)                 |
-| `npm run lint`                | Verifica o código com ESLint                                  |
-| `npm run format`              | Verifica a formatação com Prettier                            |
-| `npm run db:generate`         | Gera migrations a partir do schema (usa `.env`)               |
-| `npm run db:migrate`          | Aplica migrations no Postgres **local**                       |
-| `npm run db:migrate:supabase` | Aplica migrations no **Supabase** (`.env.supabase`)           |
-| `npm run db:backup:supabase`  | Gera dump SQL do **Supabase** em `backups/` (`.env.supabase`) |
+| Comando                       | Descrição                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `npm run dev`                 | Inicia o servidor com hot reload (usa `.env`)                              |
+| `npm run build`               | Compila o TypeScript para `dist/`                                          |
+| `npm start`                   | Executa o build compilado                                                  |
+| `npm run test`                | Executa os testes (requer Docker, usa `.env`)                              |
+| `npm run lint`                | Verifica o código com ESLint                                               |
+| `npm run format`              | Verifica a formatação com Prettier                                         |
+| `npm run db:generate`         | Gera migrations a partir do schema (usa `.env`)                            |
+| `npm run db:migrate`          | Aplica migrations no Postgres **local**                                    |
+| `npm run db:migrate:supabase` | Aplica migrations no **Supabase** (`.env.supabase`)                        |
+| `npm run db:backup:supabase`  | Gera dump SQL do **Supabase** em `backups/` (`.env.supabase`)              |
+| `npm run db:restore:dev`      | Restaura um backup de `backups/` no banco **schedule_dev** (`npm run dev`) |
+| `npm run db:restore:test`     | Restaura um backup de `backups/` no banco **schedule_test** (testes)       |
 
 ## Supabase (produção)
 
@@ -257,11 +259,20 @@ Os arquivos ficam em `backups/` com nome `backup-YYYY-MM-DD-HHmmss.sql`. O mais 
 
 **Recomendação:** rode antes de migrations destrutivas e periodicamente (ex.: semanal). Remova dumps antigos manualmente quando o repositório ficar grande.
 
-**Restaurar em ambiente de teste:**
+**Restaurar backup localmente:**
 
-```bash
-psql "$DATABASE_URL" -f backups/backup-2025-06-21-143052.sql
-```
+Requer Docker com Postgres rodando (`docker compose up -d`) e `psql` no PATH (mesmo `libpq` do backup).
+
+O Docker cria **dois bancos separados**:
+
+| Banco           | Usado por                         | Comando restore                                           |
+| --------------- | --------------------------------- | --------------------------------------------------------- |
+| `schedule_dev`  | `npm run dev` (app local)         | `npm run db:restore:dev -- backup-2026-06-22-124340.sql`  |
+| `schedule_test` | `npm test` (testes de integração) | `npm run db:restore:test -- backup-2026-06-22-124340.sql` |
+
+Para ver dados de produção no frontend local, use **`db:restore:dev`** — o `db:restore:test` não altera o que o `npm run dev` exibe.
+
+O script limpa o schema `public` no banco escolhido e aplica o dump. Remove automaticamente diretivas do `pg_dump` incompatíveis com Postgres 16 local (ex.: `transaction_timeout` do Supabase PG17+). Só aceita arquivos em `backups/` com nome `backup-YYYY-MM-DD-HHmmss.sql` e recusa URLs que não sejam `localhost`/`127.0.0.1`.
 
 ## Frontend
 

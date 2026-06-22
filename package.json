@@ -19,6 +19,8 @@
     "db:migrate": "node --env-file-if-exists=.env ./node_modules/.bin/drizzle-kit migrate",
     "db:migrate:supabase": "node --env-file=.env.supabase ./node_modules/.bin/drizzle-kit migrate",
     "db:backup:supabase": "node --env-file=.env.supabase ./node_modules/.bin/tsx src/scripts/backup-supabase.ts",
+    "db:restore:dev": "node --env-file=.env ./node_modules/.bin/tsx src/scripts/restore-test-db.ts dev",
+    "db:restore:test": "node --env-file=.env ./node_modules/.bin/tsx src/scripts/restore-test-db.ts test",
     "prepare": "husky"
   },
   "dependencies": {
