@@ -12,6 +12,8 @@ Atualmente os módulos de **Ordem**, **Rotinas** e **Banho** estão implementado
 - Zod (validação)
 - Vitest, ESLint e Prettier
 
+Manutenção de dependências com alertas de segurança: ver [`dependency-security-checklist.md`](dependency-security-checklist.md).
+
 ## Pré-requisitos
 
 - [Node.js](https://nodejs.org/) >= 24
