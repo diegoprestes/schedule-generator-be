@@ -64,3 +64,14 @@ export const bathScheduleDays = pgTable('bath_schedule_days', {
   firstPair: text('first_pair').notNull(),
   secondPair: text('second_pair').notNull(),
 });
+
+export const nurseShiftSchedules = pgTable(
+  'nurse_shift_schedules',
+  {
+    id: text('id').primaryKey(),
+    startDate: text('start_date').notNull(),
+    assignments: text('assignments').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [index('nurse_shift_schedules_start_date_idx').on(table.startDate)],
+);

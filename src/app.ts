@@ -12,6 +12,9 @@ import { createOrdersService } from './modules/orders/orders.service.js';
 import { routinesRoutes } from './modules/routines/routines.routes.js';
 import { createRoutinesRepository } from './modules/routines/routines.repository.js';
 import { createRoutinesService } from './modules/routines/routines.service.js';
+import { nurseShiftRoutes } from './modules/nurseShift/nurseShift.routes.js';
+import { createNurseShiftRepository } from './modules/nurseShift/nurseShift.repository.js';
+import { createNurseShiftService } from './modules/nurseShift/nurseShift.service.js';
 import { parseCorsOrigin } from './shared/cors.js';
 import { NotFoundError } from './shared/errors.js';
 import { fail } from './shared/response.js';
@@ -51,10 +54,13 @@ export async function buildApp(options: BuildAppOptions = {}) {
   const routinesService = createRoutinesService(routinesRepository);
   const bathsRepository = createBathsRepository(db);
   const bathsService = createBathsService(bathsRepository);
+  const nurseShiftRepository = createNurseShiftRepository(db);
+  const nurseShiftService = createNurseShiftService(nurseShiftRepository);
 
   await app.register(ordersRoutes, { service: ordersService });
   await app.register(routinesRoutes, { service: routinesService });
   await app.register(bathsRoutes, { service: bathsService });
+  await app.register(nurseShiftRoutes, { service: nurseShiftService });
 
   return app;
 }

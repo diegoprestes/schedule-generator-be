@@ -22,6 +22,13 @@
       "when": 1782086904758,
       "tag": "0002_glossy_ezekiel",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1787153754946,
+      "tag": "0003_nostalgic_spirit",
+      "breakpoints": true
     }
   ]
 }
