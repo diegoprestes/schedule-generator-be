@@ -33,7 +33,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
     }
 
     if (error instanceof ZodError) {
-      return reply.status(500).send(fail(error.errors[0]?.message ?? error.message));
+      return reply.status(500).send(fail(error.issues[0]?.message ?? error.message));
     }
 
     const message = error instanceof Error ? error.message : 'Internal server error';

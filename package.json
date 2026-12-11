@@ -21,15 +21,16 @@
     "db:backup:supabase": "node --env-file=.env.supabase ./node_modules/.bin/tsx src/scripts/backup-supabase.ts",
     "db:restore:dev": "node --env-file=.env ./node_modules/.bin/tsx src/scripts/restore-test-db.ts dev",
     "db:restore:test": "node --env-file=.env ./node_modules/.bin/tsx src/scripts/restore-test-db.ts test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "cve": "grype dir:."
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",
     "drizzle-orm": "^0.45.2",
-    "fastify": "^5.3.3",
+    "fastify": "^5.12.9",
     "postgres": "^3.4.7",
     "uuid": "^11.1.0",
-    "zod": "^3.25.67"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.29.0",
